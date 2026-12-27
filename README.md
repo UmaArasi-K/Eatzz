@@ -67,11 +67,37 @@ CI publishes `ghcr.io/umaarasi-k/eatzz:latest`. In [Azure Cloud Shell](https://s
 
 ## Feature status
 
-_Filled in after verification._
+| Item | Status |
+|---|---|
+| M1 Auth and profile | Done |
+| M2 Commerce API and order simulator | Done |
+| M3 MCP server | Done; tested with the MCP Python client and MCP Inspector |
+| M4 Genie agent | Done |
+| M5 Guardrails in code | Done |
+| M6 Evals | Done, all 40 intents |
+| G1 Streaming and tool trace | Done |
+| G2 Preference memory | Not built |
+| G3 Live tracking in chat | Not built; the Orders page refreshes status |
+| Bonus items | Not built |
+
+Known limits: chat memory is held in process (one replica, lost on restart). The grounding check covers rupee
+amounts, not dish names. A restaurant outside the user's city is rejected.
 
 ## Eval results
 
-_Filled in after the eval run._
+Run on 27 December 2026 with `gpt-4.1-mini` against the local server.
+Full report: [backend/evals/results/latest.md](backend/evals/results/latest.md).
+
+| Measure | Value |
+|---|---|
+| Task success | 36/40 (90%) |
+| Constraint violations (allergen, diet, price, consent) | 0 |
+| Grounding failures | 0 |
+| Cost of the full run | about $0.09 |
+
+4 of the 36 passes are requests nothing on the menu can satisfy for that user (for example no safe dessert under
+₹150 in that city). They pass only when the search API confirms there is no match and Genie says so without
+touching the cart. Model output varies, so another run can differ by a few intents.
 
 ## AI usage log
 
