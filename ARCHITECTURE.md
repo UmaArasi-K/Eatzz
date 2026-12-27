@@ -59,5 +59,5 @@ erDiagram
 - **`mcp` pinned below 2.** `langchain-mcp-adapters` 0.3.2 requires it.
 - **Order status computed from elapsed time.** No background worker, and it survives restarts; status is not pushed.
 - **`is_open` decides whether a restaurant takes orders.** Opening hours are not enforced.
-- **SQLite on the free deploy.** Data resets on restart; `docker compose` uses Postgres.
+- **Free Render plan.** One instance that sleeps when idle, and its Postgres database expires after 30 days.
 - **No database migrations yet.** Tables are created on startup.

@@ -6,6 +6,10 @@ uses the same MCP tools.
 - Architecture, data model and trade-offs: [ARCHITECTURE.md](ARCHITECTURE.md)
 - Build plan: [PLAN.md](PLAN.md)
 
+**Live:** https://eatzz.onrender.com (free plan: after 15 idle minutes the first request takes about a minute).
+MCP endpoint: `https://eatzz.onrender.com/mcp`. Test logins are below. For a test token, send the request under
+"MCP server" to the live address instead of localhost.
+
 ## Run with Docker
 
 ```bash
@@ -62,8 +66,13 @@ cd backend && uv run python -m evals.run_evals --base-url http://127.0.0.1:8000
 
 ## Deploy
 
-CI publishes `ghcr.io/umaarasi-k/eatzz:latest`. In [Azure Cloud Shell](https://shell.azure.com) run
-[deploy/azure_deploy.sh](deploy/azure_deploy.sh). The package must be public for Azure to pull it.
+The live app runs on Render's free plan, defined in [render.yaml](render.yaml): a Docker web service and a
+Postgres database (free databases expire after 30 days). In Render choose **New → Blueprint**, pick this
+repository and enter the two Azure OpenAI values when asked. A push to `main` redeploys.
+
+Alternative: CI also publishes `ghcr.io/umaarasi-k/eatzz:latest`, which
+[deploy/azure_deploy.sh](deploy/azure_deploy.sh) runs on Azure Container Apps from
+[Azure Cloud Shell](https://shell.azure.com).
 
 ## Feature status
 
