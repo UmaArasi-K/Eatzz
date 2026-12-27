@@ -1,0 +1,32 @@
+# Render Blueprint: the web app and its Postgres database, both on the free plan.
+# Values marked `sync: false` are typed into the Render dashboard and are never stored in the repository.
+databases:
+  - name: eatzz-database
+    plan: free
+    region: singapore
+
+services:
+  - type: web
+    name: eatzz
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: eatzz-database
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: AZURE_OPENAI_ENDPOINT
+        sync: false
+      - key: AZURE_OPENAI_API_KEY
+        sync: false
+      - key: API_VERSION
+        value: "2024-08-01-preview"
+      - key: LLM_MODEL
+        value: gpt-4.1-mini
+      - key: PORT
+        value: "8000"
