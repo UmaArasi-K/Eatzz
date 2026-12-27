@@ -94,6 +94,8 @@ amounts, not dish names. A restaurant outside the user's city is rejected.
 
 ## Eval results
 
+| Average tool calls | 1.93 |
+| Latency average / p95 | 6.5 s / 10.0 s |
 Run on 27 December 2026 with `gpt-4.1-mini` against the local server.
 Full report: [backend/evals/results/latest.md](backend/evals/results/latest.md).
 
