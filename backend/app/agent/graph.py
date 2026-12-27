@@ -279,7 +279,8 @@ def build_genie_graph(
         for call in tool_calls:
             name, arguments, call_id = call["name"], call["args"], str(call["id"])
             if name == "search_restaurants":
-                arguments = repair_search_arguments(arguments)
+                user_words = " ".join(user_messages[-HISTORY_USER_TURNS:])
+                arguments = repair_search_arguments(arguments, user_words)
             payload: Any
             if name not in MODEL_TOOL_NAMES or name not in tools_by_name:
                 payload, is_error = {"message": f"The tool {name} is not available to you."}, True

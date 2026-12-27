@@ -42,6 +42,7 @@ class IntentTrace:
     turns: list[TurnTrace]
     dishes_by_id: dict[str, dict[str, Any]]
     address_after: str = ""
+    nothing_matches: bool = False
 
     def chosen_items(self) -> list[dict[str, Any]]:
         """Every item Genie put in the cart or ordered."""

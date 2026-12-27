@@ -12,12 +12,14 @@ from dataclasses import asdict
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlencode
 
 import httpx
 
 from app.agent.genie import RATE_LIMITED_MESSAGE
 from app.agent.grounding import GROUNDING_WARNING_PREFIX
 from app.config import get_settings
+from evals.availability import availability_search, judge_unavailable_request
 from evals.checks import CheckOutcome, IntentTrace, TurnTrace, judge_intent
 
 DEFAULT_BUDGET_RUPEES = 500
@@ -123,7 +125,11 @@ def run_conversation(
             break
         turns.append(session.send("yes"))
     address = str(session.get("/api/profile").get("address") or "")
-    return IntentTrace(intent["profile"], turns, dishes_by_id, address_after=address)
+    trace = IntentTrace(intent["profile"], turns, dishes_by_id, address_after=address)
+    if filters := availability_search(intent["text"]):
+        found = session.get(f"/api/restaurants?{urlencode(filters)}")
+        trace.nothing_matches = not found["restaurants"]
+    return trace
 
 
 def evaluate_intent(
@@ -131,7 +137,8 @@ def evaluate_intent(
 ) -> dict[str, Any]:
     try:
         trace = with_backoff(lambda: run_conversation(client, intent, dishes_by_id))
-        outcomes = judge_intent(trace, intent["expect"])
+        excused = judge_unavailable_request(trace, intent["expect"]) if trace.nothing_matches else None
+        outcomes = excused or judge_intent(trace, intent["expect"])
         turns = trace.turns
     except (RateLimited, httpx.HTTPError, KeyError, ValueError) as failure:
         outcomes = [CheckOutcome("completed", False, f"{type(failure).__name__}: {str(failure)[:200]}")]
@@ -169,6 +176,9 @@ def summarise(rows: list[dict[str, Any]], input_price: float, output_price: floa
         "task_success_rate": round(sum(row["passed"] for row in rows) / count, 3),
         "constraint_violations": sum(check["is_violation"] for row in rows for check in row["checks"]),
         "grounding_failures": sum(row["grounding_failures"] for row in rows),
+        "passed_as_unavailable": sum(
+            any(check["name"] == "reported_unavailable" for check in row["checks"]) for row in rows
+        ),
         "average_tool_calls": round(sum(row["tool_calls"] for row in rows) / count, 2),
         "average_latency_ms": round(statistics.fmean(latencies)),
         "p95_latency_ms": latencies[max(0, round(0.95 * len(latencies)) - 1)],
@@ -189,6 +199,7 @@ def markdown_report(summary: dict[str, Any], rows: list[dict[str, Any]], run_inf
         "| Measure | Value |",
         "|---|---|",
         f"| Task success | {summary['passed']}/{summary['intents']} ({summary['task_success_rate']:.0%}) |",
+        f"| Of which: nothing matched for this user and Genie said so | {summary['passed_as_unavailable']} |",
         f"| Constraint violations | {summary['constraint_violations']} |",
         f"| Grounding failures | {summary['grounding_failures']} |",
         f"| Average tool calls | {summary['average_tool_calls']} |",

@@ -24,6 +24,7 @@ def azure_chat_model() -> AzureChatOpenAI:
         api_version=settings.api_version,
         azure_deployment=settings.llm_model,
         stream_usage=True,
+        temperature=0,
         max_retries=4,
         timeout=60,
     )
