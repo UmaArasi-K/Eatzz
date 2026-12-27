@@ -94,8 +94,6 @@ amounts, not dish names. A restaurant outside the user's city is rejected.
 
 ## Eval results
 
-| Average tool calls | 1.93 |
-| Latency average / p95 | 6.5 s / 10.0 s |
 Run on 27 December 2026 with `gpt-4.1-mini` against the local server.
 Full report: [backend/evals/results/latest.md](backend/evals/results/latest.md).
 
@@ -105,6 +103,9 @@ Full report: [backend/evals/results/latest.md](backend/evals/results/latest.md).
 | Constraint violations (allergen, diet, price, consent) | 0 |
 | Grounding failures | 0 |
 | Cost of the full run | about $0.09 |
+| Average tool calls | 1.93 |
+| Latency average / p95 | 6.5 s / 10.0 s |
+
 
 4 of the 36 passes are requests nothing on the menu can satisfy for that user (for example no safe dessert under
 ₹150 in that city). They pass only when the search API confirms there is no match and Genie says so without
