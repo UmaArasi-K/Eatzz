@@ -17,8 +17,9 @@ class Settings(BaseSettings):
     azure_openai_api_key: str = ""
     api_version: str = "2024-08-01-preview"
     llm_model: str = "gpt-4.1-mini"
-    llm_input_price_usd_per_million: float = 0.0
-    llm_output_price_usd_per_million: float = 0.0
+    # gpt-4.1-mini Global deployment list price, from the Azure OpenAI pricing page on 2026-12-27.
+    llm_input_price_usd_per_million: float = 0.40
+    llm_output_price_usd_per_million: float = 1.60
 
     database_url: str = f"sqlite:///{(PROJECT_ROOT / 'eatzz.db').as_posix()}"
     jwt_secret: str = Field(default_factory=lambda: secrets.token_urlsafe(48))
@@ -28,6 +29,8 @@ class Settings(BaseSettings):
     frontend_dist_dir: Path = PROJECT_ROOT / "frontend" / "dist"
     order_stage_seconds: int = 30
     confirmation_ttl_seconds: int = 600
+    # Public demo credentials, listed in the README on purpose.
+    demo_user_password: str = "eatzz-demo-2026"
 
     @field_validator("jwt_secret")
     @classmethod

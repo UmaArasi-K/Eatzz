@@ -36,7 +36,8 @@ in `app/domain/models.py`. `diet` is `veg | jain | eggetarian | nonveg`.
 ## Error codes
 `ALLERGEN_BLOCKED, DIET_BLOCKED, RESTAURANT_CLOSED, CART_RESTAURANT_CONFLICT, EMPTY_CART,
 CONFIRMATION_INVALID, HIGH_VALUE_CONFIRMATION_REQUIRED, NOT_FOUND, ORDER_NOT_CANCELLABLE,
-INVALID_CREDENTIALS, EMAIL_TAKEN, INVALID_QUANTITY`
+INVALID_CREDENTIALS, EMAIL_TAKEN, INVALID_QUANTITY, VALIDATION_ERROR`
+A restaurant outside the user's city is `NOT_FOUND` (it does not deliver there).
 REST body: `{"error": {"code": "...", "message": "..."}}`. MCP: tool error whose text contains `CODE: message`.
 Quantity limit 1..50.
 
@@ -54,7 +55,7 @@ OrderView  {order_id, status, restaurant_name, items, total_rupees, delivery_eta
 
 ## MCP tools (`/mcp`, Streamable HTTP, `Authorization: Bearer <token>`; 401 without it)
 Stateless HTTP, JSON responses, typed input and output schemas. City comes from the user's profile.
-- `search_restaurants(dish_query?, cuisine?, veg_only?, max_price_rupees?, min_rating?, max_eta_minutes?, min_spice_level?, limit=5)`
+- `search_restaurants(dish_query?, cuisine?, veg_only?, max_price_rupees?, min_rating?, max_eta_minutes?, min_spice_level?, restaurant_name?, limit=5)`
   → `{restaurants: RestaurantView[], blocked_match_count: int, blocked_reasons: str[]}`
   (`blocked_*` count dishes that matched the text/price filters but were unsafe for this user)
 - `get_menu(restaurant_id)` → `{restaurant: RestaurantView, dishes: DishView[]}` (all dishes, unsafe ones marked)
