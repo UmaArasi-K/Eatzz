@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+*.db
+.venv/
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+node_modules/
+dist/
+coverage/
+test-results/
+playwright-report/
+.claude/settings.local.json

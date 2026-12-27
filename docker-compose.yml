@@ -1,0 +1,29 @@
+services:
+  database:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: eatzz
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-eatzz-local-only}
+      POSTGRES_DB: eatzz
+    volumes:
+      - eatzz_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U eatzz"]
+      interval: 3s
+      retries: 20
+
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: postgresql+psycopg://eatzz:${POSTGRES_PASSWORD:-eatzz-local-only}@database:5432/eatzz
+    depends_on:
+      database:
+        condition: service_healthy
+
+volumes:
+  eatzz_postgres_data:

@@ -1,0 +1,9 @@
+.env
+.env.*
+.git
+.claude
+**/.venv
+**/node_modules
+**/dist
+**/__pycache__
+**/*.db
